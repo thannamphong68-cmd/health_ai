@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Health AI</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="container">
+    <h1>🤖 Health AI</h1>
+
+    <form method="post">
+        <input name="username" placeholder="Tên của bạn" required>
+        <input name="weight" placeholder="Cân nặng (kg)" required>
+        <input name="height" placeholder="Chiều cao (m)" required>
+        <input name="sleep" placeholder="Giờ ngủ/ngày" required>
+        <input name="exercise" placeholder="Buổi tập/tuần" required>
+        <button type="submit">Gửi</button>
+    </form>
+
+    <!-- CHAT -->
+    <div class="chat-box">
+        {% for msg in chat_history %}
+            <div class="chat {{ msg.role }}">{{ msg.text }}</div>
+        {% endfor %}
+    </div>
+
+    <!-- BIỂU ĐỒ -->
+    {% if bmi %}
+        <h3>BMI của bạn: {{ bmi }}</h3>
+
+        <canvas id="bmiChart"></canvas>
+
+        <script>
+            const ctx = document.getElementById('bmiChart');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['BMI'],
+                    datasets: [{
