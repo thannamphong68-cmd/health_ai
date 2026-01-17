@@ -1,37 +1,24 @@
 import random
 
-def analyze_health(data):
-    bmi = data["bmi"]
-    sleep = data["sleep"]
-    exercise = data["exercise"]
-
-    advice = []
+def analyze_health(bmi, exercise):
+    responses = []
 
     if bmi < 18.5:
-        advice.append(random.choice([
-            "⚠️ Bạn hơi gầy, hãy bổ sung dinh dưỡng.",
-            "🥛 Cơ thể bạn cần thêm năng lượng."
-        ]))
+        responses.append("📉 Chỉ số BMI cho thấy bạn đang thiếu cân.")
+        responses.append("🥗 Bác sĩ khuyên bạn nên ăn đủ 3 bữa, tăng đạm và tinh bột tốt.")
     elif bmi < 25:
-        advice.append(random.choice([
-            "✅ BMI lý tưởng, hãy duy trì nhé!",
-            "💪 Sức khỏe của bạn đang rất ổn."
-        ]))
+        responses.append("✅ BMI của bạn nằm trong ngưỡng lý tưởng.")
+        responses.append("💪 Hãy duy trì thói quen vận động đều đặn nhé.")
     else:
-        advice.append(random.choice([
-            "⚠️ BMI cao, cần chú ý ăn uống.",
-            "🥗 Hãy giảm đồ ngọt và dầu mỡ."
-        ]))
+        responses.append("⚠️ BMI cho thấy bạn đang thừa cân.")
+        responses.append("🏃‍♂️ Bác sĩ khuyên tăng vận động và hạn chế đồ ngọt.")
 
-    if sleep < 7:
-        advice.append("😴 Bạn nên ngủ ít nhất 7–8 tiếng/ngày.")
+    if exercise == "ít":
+        responses.append("⏰ Bạn nên vận động ít nhất 30 phút mỗi ngày.")
+    elif exercise == "vừa":
+        responses.append("👍 Mức vận động hiện tại khá tốt.")
+    else:
+        responses.append("🔥 Rất tuyệt! Bạn có lối sống năng động.")
 
-    if exercise < 3:
-        advice.append("🏃‍♂️ Nên tập thể dục ít nhất 3 buổi/tuần.")
-
-    advice.append(random.choice([
-        "🌱 Sức khỏe là tài sản quý giá nhất.",
-        "✨ Hãy yêu cơ thể của mình mỗi ngày!"
-    ]))
-
-    return advice
+    random.shuffle(responses)
+    return responses

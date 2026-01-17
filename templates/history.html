@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch sử BMI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="container">
+    <h1>📋 Lịch sử khám sức khỏe</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Thời gian</th>
+                <th>BMI</th>
+            </tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+    </table>
+
+    <a href="/">⬅ Quay về trang chính</a>
+</div>
+
+<script>
+const history = JSON.parse(localStorage.getItem("bmi_history") || "[]");
+const table = document.getElementById("historyTable");
+
+history.reverse().forEach(item => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+        <td>${item.time}</td>
+        <td>${item.bmi}</td>
+    `;
+    table.appendChild(row);
+});
+</script>
+</body>
+</html>
