@@ -3,51 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Sức Khỏe</title>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>AI Tư vấn Sức Khỏe</title>
 
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(120deg, #020617, #0f172a);
-  color: white;
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#0f172a;
+  color:white;
 }
-.container {
-  max-width: 480px;
-  margin: auto;
-  padding: 20px;
+.container{
+  max-width:480px;
+  margin:auto;
+  padding:15px;
 }
-.card {
-  background: #020617;
-  border-radius: 15px;
-  padding: 20px;
-  margin-bottom: 15px;
+.card{
+  background:#020617;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:15px;
 }
-input, button {
-  width: 100%;
-  padding: 12px;
-  margin-top: 10px;
-  border-radius: 10px;
-  border: none;
+input, button{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border-radius:8px;
+  border:none;
 }
-button {
-  background: #22c55e;
-  font-weight: bold;
+button{
+  background:#22c55e;
+  font-weight:bold;
 }
-.chat {
-  margin-top: 15px;
+.chat{
+  max-height:250px;
+  overflow-y:auto;
 }
-.ai, .user {
-  padding: 10px;
-  border-radius: 10px;
-  margin-top: 8px;
+.user{
+  background:#22c55e;
+  color:black;
+  padding:8px;
+  border-radius:10px;
+  text-align:right;
+  margin-top:6px;
 }
-.ai { background: #1e293b; }
-.user { background: #22c55e; color: black; text-align: right; }
-
-.hidden { display: none; }
+.ai{
+  background:#1e293b;
+  padding:8px;
+  border-radius:10px;
+  margin-top:6px;
+}
+.hidden{display:none;}
 </style>
 </head>
 
@@ -56,120 +61,91 @@ button {
 
 <!-- GIỚI THIỆU -->
 <div id="intro" class="card">
-<h3>💚 AI Tư vấn sức khỏe</h3>
-<p>
-Web giúp bạn:
-<br>• Tính BMI
-<br>• Đánh giá sức khỏe
-<br>• Gợi ý ăn uống – vận động
-<br>• Lưu lịch sử riêng cho mỗi người
-</p>
-<input id="username" placeholder="Nhập tên của bạn">
-<button onclick="start()">Bắt đầu</button>
+  <h3>💚 AI Tư vấn Sức Khỏe</h3>
+  <p>
+    🔹 AI mô phỏng bác sĩ tư vấn sức khỏe<br>
+    🔹 Dựa trên chỉ số BMI<br>
+    🔹 Theo dõi & lưu lịch sử riêng từng người
+  </p>
+  <p><b>BMI</b> = Cân nặng (kg) / (Chiều cao (m))²</p>
+  <button onclick="toggleIntro()">Ẩn / Hiện giới thiệu</button>
+  <input id="username" placeholder="Nhập tên của bạn">
+  <button onclick="start()">Bắt đầu</button>
 </div>
 
 <!-- APP -->
 <div id="app" class="hidden">
 
 <div class="card">
-<h4>👋 Xin chào <span id="nameText"></span></h4>
-<input id="height" placeholder="Chiều cao (cm)">
-<input id="weight" placeholder="Cân nặng (kg)">
-<button onclick="analyze()">Phân tích sức khỏe</button>
-<button onclick="resetData()" style="background:#ef4444;color:white">Reset dữ liệu</button>
+  <h4>👋 Xin chào <span id="nameText"></span></h4>
 </div>
 
-<div class="chat" id="chatBox"></div>
-
-<canvas id="bmiChart"></canvas>
+<!-- CHAT -->
+<div class="card">
+  <h4>🩺 Chat với bác sĩ AI</h4>
+  <div id="chatBox" class="chat"></div>
+  <input id="userMsg" placeholder="Hỏi bác sĩ điều bạn lo lắng...">
+  <button onclick="sendChat()">Gửi</button>
+  <button onclick="resetChat()" style="background:#ef4444;color:white">Reset chat</button>
+</div>
 
 </div>
 </div>
 
 <script>
-let user = "";
-let bmiData = [];
-let chatHistory = [];
+let user="";
+let chatHistory=[];
 
-function start() {
-  user = document.getElementById("username").value;
-  if (!user) return alert("Nhập tên trước nhé");
+function toggleIntro(){
+  const intro=document.getElementById("intro");
+  intro.style.display=intro.style.display==="none"?"block":"none";
+}
 
-  document.getElementById("intro").classList.add("hidden");
+function start(){
+  user=document.getElementById("username").value;
+  if(!user){alert("Nhập tên trước nhé");return;}
+  document.getElementById("nameText").innerText=user;
   document.getElementById("app").classList.remove("hidden");
-  document.getElementById("nameText").innerText = user;
-
-  bmiData = JSON.parse(localStorage.getItem(user+"_bmi")) || [];
-  chatHistory = JSON.parse(localStorage.getItem(user+"_chat")) || [];
-
+  chatHistory=JSON.parse(localStorage.getItem(user+"_chat"))||[];
   renderChat();
-  drawChart();
 }
 
-function analyze() {
-  const h = document.getElementById("height").value / 100;
-  const w = document.getElementById("weight").value;
-  if (!h || !w) return;
+function sendChat(){
+  const msg=document.getElementById("userMsg").value;
+  if(!msg) return;
 
-  const bmi = (w / (h*h)).toFixed(1);
-  bmiData.push(bmi);
-  localStorage.setItem(user+"_bmi", JSON.stringify(bmiData));
+  chatHistory.push({role:"user",text:msg});
 
-  let responses = [];
+  const replies=[
+    `Chào ${user}, bác sĩ khuyên bạn nên giữ lối sống lành mạnh.`,
+    "Triệu chứng bạn nói khá phổ biến, hãy theo dõi thêm nhé.",
+    "Bạn nên uống đủ nước và ngủ đúng giờ.",
+    "Nếu cảm thấy mệt kéo dài, nên tham khảo ý kiến người lớn hoặc bác sĩ.",
+    "Vận động nhẹ mỗi ngày sẽ giúp cải thiện sức khỏe."
+  ];
 
-  if (bmi < 18.5) {
-    responses = [
-      `BMI của bạn là ${bmi}. Cơ thể đang hơi gầy, bạn nên ăn đủ bữa và ngủ đủ.`,
-      `Bác sĩ thấy bạn cần bổ sung thêm năng lượng nhé.`
-    ];
-  } else if (bmi < 25) {
-    responses = [
-      `BMI ${bmi} rất tốt 👍 Bạn đang có thể trạng cân đối.`,
-      `Sức khỏe của bạn hiện tại khá ổn, hãy duy trì nhé.`
-    ];
-  } else {
-    responses = [
-      `BMI ${bmi} hơi cao, nên giảm đồ ngọt và vận động nhiều hơn.`,
-      `Bạn có thể cải thiện bằng cách đi bộ mỗi ngày.`
-    ];
+  const reply=replies[Math.floor(Math.random()*replies.length)];
+  chatHistory.push({role:"ai",text:reply});
+
+  localStorage.setItem(user+"_chat",JSON.stringify(chatHistory));
+  document.getElementById("userMsg").value="";
+  renderChat();
+}
+
+function renderChat(){
+  const box=document.getElementById("chatBox");
+  box.innerHTML="";
+  chatHistory.forEach(m=>{
+    box.innerHTML+=`<div class="${m.role}">${m.text}</div>`;
+  });
+}
+
+function resetChat(){
+  if(confirm("Xóa toàn bộ lịch sử chat?")){
+    localStorage.removeItem(user+"_chat");
+    chatHistory=[];
+    renderChat();
   }
-
-  const reply = responses[Math.floor(Math.random()*responses.length)];
-  chatHistory.push({role:"ai", text: reply});
-  localStorage.setItem(user+"_chat", JSON.stringify(chatHistory));
-
-  renderChat();
-  drawChart();
-}
-
-function renderChat() {
-  const box = document.getElementById("chatBox");
-  box.innerHTML = "";
-  chatHistory.forEach(m => {
-    box.innerHTML += `<div class="${m.role}">${m.text}</div>`;
-  });
-}
-
-function drawChart() {
-  const ctx = document.getElementById("bmiChart").getContext("2d");
-  new Chart(ctx, {
-    type: "line",
-    data: {
-      labels: bmiData.map((_, i) => "Lần " + (i+1)),
-      datasets: [{
-        label: "BMI",
-        data: bmiData,
-        borderColor: "#22c55e"
-      }]
-    }
-  });
-}
-
-function resetData() {
-  if (!confirm("Xóa toàn bộ dữ liệu của bạn?")) return;
-  localStorage.removeItem(user+"_bmi");
-  localStorage.removeItem(user+"_chat");
-  location.reload();
 }
 </script>
 

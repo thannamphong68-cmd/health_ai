@@ -1,8 +1,16 @@
 body {
-    margin: 0;
-    font-family: Arial;
-    background: #0f172a;
-    color: white;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(-45deg, #020617, #020617, #0f172a, #020617);
+  background-size: 400% 400%;
+  animation: bgmove 15s ease infinite;
+  color: white;
+}
+
+@keyframes bgmove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .container {
@@ -36,4 +44,21 @@ button {
     padding: 10px;
     border-radius: 10px;
     margin: 6px 0;
+}
+.heart-bg {
+  position: fixed;
+  font-size: 120px;
+  opacity: 0.05;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: heartbeat 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes heartbeat {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  25% { transform: translate(-50%, -50%) scale(1.1); }
+  50% { transform: translate(-50%, -50%) scale(1); }
+  75% { transform: translate(-50%, -50%) scale(1.1); }
 }
