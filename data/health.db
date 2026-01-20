@@ -1,0 +1,16 @@
+import sqlite3
+
+conn = sqlite3.connect("data/health.db")
+conn.execute("""
+CREATE TABLE records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    age INTEGER,
+    height REAL,
+    weight REAL,
+    bmi REAL,
+    status TEXT,
+    activity TEXT,
+    time TEXT
+)
+""")
+conn.close()
