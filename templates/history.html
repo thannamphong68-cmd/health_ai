@@ -1,26 +1,17 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Lịch sử BMI</title>
-<link rel="stylesheet" href="/static/style.css">
-</head>
+function saveHistory(bmi) {
+  let data = JSON.parse(localStorage.getItem("bmiHistory")) || [];
+  data.push({ bmi, time: new Date().toLocaleString() });
+  localStorage.setItem("bmiHistory", JSON.stringify(data));
+}
 
-<body>
-<div class="container card">
-<h2>🧾 Lịch sử khám sức khỏe</h2>
-<ul id="list"></ul>
-<a href="/">⬅ Quay lại</a>
-</div>
+function loadHistory() {
+  let list = document.getElementById("history");
+  list.innerHTML = "";
+  let data = JSON.parse(localStorage.getItem("bmiHistory")) || [];
 
-<script>
-const history = JSON.parse(localStorage.getItem("bmi_history") || "[]");
-const ul = document.getElementById("list");
-
-history.forEach(h => {
-    const li = document.createElement("li");
-    li.innerText = `${h.time} → BMI: ${h.bmi}`;
-    ul.appendChild(li);
-});
-</script>
-</body>
-</html>
+  data.forEach(i => {
+    let li = document.createElement("li");
+    li.textContent = `${i.time} – BMI: ${i.bmi}`;
+    list.appendChild(li);
+  });
+}
